@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tagessoll" />
+  <meta name="application-name" content="Tagessoll" />
+  <title>Tagessoll-Rechner</title>
+
+  <link id="appIconLink" rel="icon" type="image/png" />
+  <link id="appleIconLink" rel="apple-touch-icon" />
+  <link id="manifestLink" rel="manifest" />
+
+  <style>
+    :root {
+      --bg-gradient-start: #0f172a;
+      --bg-gradient-end: #1e293b;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --border-color: #e2e8f0;
+      --positive: #059669;
+      --positive-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+      color: var(--text-main);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: env(safe-area-inset-top, 20px) 20px env(safe-area-inset-bottom, 20px) 20px;
+    }
+
+    .app-card {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 24px;
+      padding: 32px 28px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .input-group {
+      margin-bottom: 24px;
+    }
+
+    .input-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .input-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .saved-indicator {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--positive);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .saved-indicator.visible {
+      opacity: 1;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .currency-symbol {
+      position: absolute;
+      left: 18px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 16px 46px 16px 44px;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: #f8fafc;
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    input[type="text"]:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    input[type="text"]::placeholder {
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 12px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .clear-btn.visible {
+      display: flex;
+    }
+
+    .result-box {
+      background: var(--accent-soft);
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      transition: background-color 0.25s ease;
+    }
+
+    .result-box.status-good {
+      background: var(--positive-bg);
+    }
+
+    .result-box.status-tight {
+      background: var(--warning-bg);
+    }
+
+    .result-box.status-negative {
+      background: var(--danger-bg);
+    }
+
+    .result-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .result-amount {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+      line-height: 1.1;
+      transition: color 0.25s ease;
+    }
+
+    .result-box.status-good .result-amount {
+      color: var(--positive);
+    }
+
+    .result-box.status-tight .result-amount {
+      color: var(--warning);
+    }
+
+    .result-box.status-negative .result-amount {
+      color: var(--danger);
+    }
+
+    .result-subtext {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .meta-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+
+    .meta-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-card">
+    <div class="header">
+      <span class="badge">Monatsbudget</span>
+      <h1>Tagessoll-Rechner</h1>
+      <p class="subtitle">Inklusive heute bis inklusive 14. des Monats</p>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label-row">
+        <label class="input-label" for="balanceInput">Aktueller Kontostand</label>
+        <span class="saved-indicator" id="savedIndicator">Lokal gespeichert</span>
+      </div>
+      <div class="input-wrapper">
+        <span class="currency-symbol">€</span>
+        <input
+          type="text"
+          id="balanceInput"
+          inputmode="decimal"
+          placeholder="0,00"
+          autocomplete="off"
+          autofocus
+        />
+        <button type="button" class="clear-btn" id="clearBtn" aria-label="Eingabe löschen">×</button>
+      </div>
+    </div>
+
+    <section class="result-box" id="resultBox" aria-live="polite">
+      <div class="result-label">Verfügbares Tagessoll</div>
+      <div class="result-amount" id="dailyAmount">0,00 €</div>
+      <div class="result-subtext" id="statusHint">Kontostand oben eingeben</div>
+    </section>
+
+    <div class="meta-grid">
+      <div class="meta-card">
+        <div class="meta-title">Verbleibende Tage</div>
+        <div class="meta-value" id="daysCount">–</div>
+      </div>
+      <div class="meta-card">
+        <div class="meta-title">Nächster Stichtag</div>
+        <div class="meta-value" id="targetDateDisplay">–</div>
+      </div>
+    </div>
+
+    <p class="footer-note" id="todayDisplay"></p>
+  </main>
+
+  <script>
+    (function setupAppIconAndManifest() {
+      function createAppIconDataUrl(size) {
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, "#2563eb");
+        grad.addColorStop(1, "#0f172a");
+
+        const radius = size * 0.22;
+        ctx.beginPath();
+        ctx.moveTo(radius, 0);
+        ctx.lineTo(size - radius, 0);
+        ctx.quadraticCurveTo(size, 0, size, radius);
+        ctx.lineTo(size, size - radius);
+        ctx.quadraticCurveTo(size, size, size - radius, size);
+        ctx.lineTo(radius, size);
+        ctx.quadraticCurveTo(0, size, 0, size - radius);
+        ctx.lineTo(0, radius);
+        ctx.quadraticCurveTo(0, 0, radius, 0);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 " + Math.round(size * 0.44) + "px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("€", size / 2, size * 0.44);
+
+        ctx.fillStyle = "#93c5fd";
+        ctx.font = "700 " + Math.round(size * 0.14) + "px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("BIS 14.", size / 2, size * 0.78);
+
+        return canvas.toDataURL("image/png");
+      }
+
+      const icon192 = createAppIconDataUrl(192);
+      const icon512 = createAppIconDataUrl(512);
+
+      document.getElementById("appIconLink").href = icon192;
+      document.getElementById("appleIconLink").href = icon192;
+
+      const manifest = {
+        name: "Tagessoll-Rechner",
+        short_name: "Tagessoll",
+        description: "Berechnet automatisch dein verfügbares Tagesbudget bis inklusive 14. des Monats.",
+        start_url: window.location.href,
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#0f172a",
+        theme_color: "#0f172a",
+        icons: [
+          {
+            src: icon192,
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "any maskable"
+          },
+          {
+            src: icon512,
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any maskable"
+          }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      document.getElementById("manifestLink").href = URL.createObjectURL(manifestBlob);
+    })();
+
+    (function () {
+      const STORAGE_KEY = "tagessoll_rechner_kontostand_v1";
+      const balanceInput = document.getElementById("balanceInput");
+      const clearBtn = document.getElementById("clearBtn");
+      const savedIndicatorEl = document.getElementById("savedIndicator");
+      const dailyAmountEl = document.getElementById("dailyAmount");
+      const statusHintEl = document.getElementById("statusHint");
+      const resultBoxEl = document.getElementById("resultBox");
+      const daysCountEl = document.getElementById("daysCount");
+      const targetDateDisplayEl = document.getElementById("targetDateDisplay");
+      const todayDisplayEl = document.getElementById("todayDisplay");
+
+      const currencyFormatter = new Intl.NumberFormat("de-DE", {
+        style: "currency",
+        currency: "EUR",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      const dateFormatter = new Intl.DateTimeFormat("de-DE", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
+
+      function saveBalanceLocally(val) {
+        try {
+          if (val && val.trim() !== "") {
+            localStorage.setItem(STORAGE_KEY, val);
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (e) {
+          // Storage not available
+        }
+      }
+
+      function loadSavedBalance() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved !== null) {
+            balanceInput.value = saved;
+          }
+        } catch (e) {
+          // Storage not available
+        }
+      }
+
+      function calculateRemainingDaysInclusive() {
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+        let targetYear = today.getFullYear();
+        let targetMonth = today.getMonth();
+
+        if (today.getDate() > 14) {
+          targetMonth += 1;
+          if (targetMonth > 11) {
+            targetMonth = 0;
+            targetYear += 1;
+          }
+        }
+
+        const targetDate = new Date(targetYear, targetMonth, 14);
+        const msPerDay = 1000 * 60 * 60 * 24;
+        const diffDays = Math.round((targetDate - today) / msPerDay) + 1;
+
+        return {
+          today: today,
+          targetDate: targetDate,
+          days: Math.max(1, diffDays)
+        };
+      }
+
+      function parseInputAmount(rawValue) {
+        if (!rawValue) return null;
+        let cleaned = rawValue.trim().replace(/\s+/g, "");
+        if (cleaned.includes(",") && cleaned.includes(".")) {
+          cleaned = cleaned.replace(/\./g, "").replace(",", ".");
+        } else {
+          cleaned = cleaned.replace(",", ".");
+        }
+        cleaned = cleaned.replace(/[^0-9.-]/g, "");
+        const parsed = parseFloat(cleaned);
+        return Number.isFinite(parsed) ? parsed : null;
+      }
+
+      function updateUI() {
+        const info = calculateRemainingDaysInclusive();
+        daysCountEl.textContent = info.days === 1 ? "1 Tag (heute)" : info.days + " Tage";
+        targetDateDisplayEl.textContent = dateFormatter.format(info.targetDate);
+        todayDisplayEl.textContent = "Stand: " + dateFormatter.format(info.today);
+
+        const hasValue = balanceInput.value.trim().length > 0;
+        clearBtn.classList.toggle("visible", balanceInput.value.length > 0);
+        savedIndicatorEl.classList.toggle("visible", hasValue);
+
+        const balance = parseInputAmount(balanceInput.value);
+        resultBoxEl.classList.remove("status-good", "status-tight", "status-negative");
+
+        if (balance === null) {
+          dailyAmountEl.textContent = currencyFormatter.format(0);
+          statusHintEl.textContent = "Kontostand oben eingeben";
+          return;
+        }
+
+        const dailyBudget = balance / info.days;
+        dailyAmountEl.textContent = currencyFormatter.format(dailyBudget);
+
+        if (balance < 0) {
+          resultBoxEl.classList.add("status-negative");
+          statusHintEl.textContent = "Konto im Minus – Ausgaben pausieren";
+        } else if (dailyBudget < 15) {
+          resultBoxEl.classList.add("status-tight");
+          statusHintEl.textContent = "Knappes Budget für die nächsten " + info.days + " Tage";
+        } else {
+          resultBoxEl.classList.add("status-good");
+          statusHintEl.textContent = "Für " + info.days + (info.days === 1 ? " Tag" : " Tage") + " verfügbar";
+        }
+      }
+
+      balanceInput.addEventListener("input", function () {
+        saveBalanceLocally(balanceInput.value);
+        updateUI();
+      });
+
+      clearBtn.addEventListener("click", function () {
+        balanceInput.value = "";
+        saveBalanceLocally("");
+        balanceInput.focus();
+        updateUI();
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) updateUI();
+      });
+
+      loadSavedBalance();
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
